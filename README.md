@@ -23,10 +23,30 @@ multiple numbers, or all at once. Enter 0 to exit.
 - gitconfig - Git settings
 - lazygit
 - nvim - Neovim config
+- omarchy - Hyprland config, AeroSpace-style workspaces and bar widget (Linux)
 - sketchybar - Menu bar
 - spotify-player
 - wezterm - Terminal
 - zsh - Shell config
+
+## Omarchy package (Linux)
+
+The `omarchy` package ports the AeroSpace workspace layout to Omarchy/Hyprland:
+
+- `~/.config/hypr/workspaces.lua` - named workspaces (`T` terminal, `B` browser,
+  `C` code, `D` Discord, `M` music, `N` notes) and numbered slots `1`-`3`, with
+  window rules that open each app on its workspace.
+- `~/.config/hypr/hyprland.lua` - Omarchy defaults plus `require("hypr.workspaces")`.
+- `~/.config/omarchy/plugins/psst.workspaces/` - bar widget cloned from
+  `omarchy.workspaces`, showing the nine AeroSpace workspaces with the same icons
+  as the sketchybar config.
+- `~/.config/omarchy/shell.json` - bar layout that uses `psst.workspaces`.
+
+Keybindings:
+
+- `Alt + <key>` switches to a workspace (`1 2 3 B C D M N T`)
+- `Alt + Shift + <key>` moves the focused window there
+- `Alt + Tab` stays Omarchy's window switcher
 
 ## How it works
 

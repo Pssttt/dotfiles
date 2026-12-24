@@ -50,8 +50,10 @@ install_stow() {
     brew install stow
   elif command -v apt-get &>/dev/null; then
     sudo apt-get install -y stow
+  elif command -v pacman &>/dev/null; then
+    sudo pacman -S --needed stow
   else
-    echo "Error: brew/apt-get not found"
+    echo "Error: brew/apt-get/pacman not found"
     exit 1
   fi
 }

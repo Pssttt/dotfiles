@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "psst.workspaces",
+  "name": "AeroSpace Workspaces",
+  "version": "1.0.0",
+  "author": "Pssttt",
+  "description": "AeroSpace-style workspace indicator (1 2 3 B C D M N T)",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Workspaces.qml"
+  },
+  "barWidget": {
+    "displayName": "AeroSpace Workspaces",
+    "description": "AeroSpace-style workspaces with app icons",
+    "category": "Compositor",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.workspaces"
+  }
+}
