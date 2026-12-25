@@ -37,6 +37,8 @@ The `omarchy` package ports the AeroSpace workspace layout to Omarchy/Hyprland:
   `C` code, `D` Discord, `M` music, `N` notes) and numbered slots `1`-`3`, with
   window rules that open each app on its workspace.
 - `~/.config/hypr/hyprland.lua` - Omarchy defaults plus `require("hypr.workspaces")`.
+- `~/.config/hypr/looknfeel.lua` - cursor warps to the focused window on workspace,
+  monitor, and special-workspace switches.
 - `~/.config/omarchy/plugins/psst.workspaces/` - bar widget cloned from
   `omarchy.workspaces`, showing the nine AeroSpace workspaces with the same icons
   as the sketchybar config.
@@ -46,7 +48,8 @@ Keybindings:
 
 - `Alt + <key>` switches to a workspace (`1 2 3 B C D M N T`)
 - `Alt + Shift + <key>` moves the focused window there
-- `Alt + Tab` stays Omarchy's window switcher
+- `Alt + Tab` flips back and forth between the two last workspaces
+  (`Alt + Shift + Tab` still cycles windows)
 
 ## How it works
 

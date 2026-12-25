@@ -5,7 +5,9 @@
 -- on the workspace its app belongs to, and:
 --   Alt + <key>         switch to that workspace
 --   Alt + Shift + <key> move the focused window there
--- Alt+Tab stays Omarchy's window switcher.
+--   Alt + Tab           jump back and forth between the two last workspaces
+-- (AeroSpace's workspace-back-and-forth). Alt+Shift+Tab stays Omarchy's
+-- previous-window key, and Super+Tab / Super+Ctrl+Tab still cycle workspaces.
 
 -- Window class patterns (Hyprland matches the whole class, hence the anchors).
 local apps = {
@@ -70,6 +72,15 @@ for slot = 1, 3 do
     o.workspaces.move_window(slot)
   )
 end
+
+-- AeroSpace's Alt+Tab: flip between the two most recently focused workspaces.
+-- Rebind replaces Omarchy's Alt+Tab window cycler (the "bring to top" partner
+-- bind on the same key goes away with it); Alt+Shift+Tab still cycles windows.
+o.rebind(
+  "ALT + TAB",
+  "Previous workspace (back and forth)",
+  hl.dsp.focus({ workspace = "previous" })
+)
 
 -- AeroSpace floated these on macOS (Telegram, Finder); keep that here.
 o.window(
