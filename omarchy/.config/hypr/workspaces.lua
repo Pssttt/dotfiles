@@ -19,7 +19,11 @@ local apps = {
   D = [[^(vesktop|[Dd]iscord|discord-canary|WebCord|com\.discordapp\.Discord)$]],
   M = [[^(spotify|Spotify|spotify-client|org\.spotify\.Spotify)$]],
   N = [[^(obsidian|Obsidian|org\.gnome\.Notes|Notes)$]],
-  T = [[^(Alacritty|kitty|com\.mitchellh\.ghostty|foot|org\.codeberg\.dnkl\.foot|wezterm|org\.omarchy\.terminal|org\.omarchy\.herdr)$]],
+  -- org.omarchy.* terminal apps include the coding agents (codex, opencode,
+  -- claude, pi, ...) launched via omarchy-agent; only org.omarchy.about is GUI.
+  -- No lookahead: Hyprland's regex engine rejects (?!...), which silently
+  -- kills the whole T pattern, so enumerate the agent harnesses instead.
+  T = [[^(Alacritty|kitty|com\.mitchellh\.ghostty|foot|org\.codeberg\.dnkl\.foot|wezterm|org\.omarchy\.(terminal|herdr|agent|agy|claude|codex|copilot|cursor|deepseek|fireworks|grok|minimax|muse|opencode|openrouter|pi|synthetic|zai))$]],
 }
 
 local labels = {
