@@ -4,10 +4,10 @@ Personal config files managed with Stow.
 
 ## Setup
 
-Clone this repo and run the setup script.
+For an Omarchy desktop, use [Restore on Omarchy](#restore-on-omarchy) below. For individual Stow packages, clone this branch and run the setup script.
 
 ```bash
-git clone https://github.com/Pssttt/dotfiles.git ~/dotfiles
+git clone --branch mac-omarchy https://github.com/Pssttt/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 ./setup.sh
 ```
@@ -50,6 +50,73 @@ Keybindings:
 - `Alt + Shift + <key>` moves the focused window there
 - `Alt + Tab` flips back and forth between the two last workspaces
   (`Alt + Shift + Tab` still cycles windows)
+- `Super + Shift + 4` copies a screenshot. Drag a region or click a window.
+- `Super + Ctrl + Alt + C` saves and copies the screenshot.
+- `Super + Shift + 5` copies recognized text from a region using Tesseract.
+
+## Restore on Omarchy
+
+Start with an installed Omarchy desktop using Hyprland Lua and the stock
+`omarchy-nvim` configuration. Clone the branch as shown above, skip
+`setup.sh` for this restore, and work from the repository root.
+The desktop files include US/Myanmar input, touchpad settings, Zsh as the
+session shell, Foot's native terminal type, the bar widgets and desktop shortcuts.
+The Neovim overlay adds the Linux keymaps and plugin lockfile to Omarchy's
+defaults. The separate `nvim` Stow package is an alternative configuration.
+
+Preview the files first. The following Bash commands copy regular files so
+later shell settings and location changes stay outside the public checkout.
+
+```bash
+git ls-files omarchy .overlays/omarchy
+```
+
+On a fresh install, back up the files being replaced and install the copies.
+If a target directory is already managed by Stow, unstow that package first.
+Keep Omarchy's other files, including its monitor and autostart configuration.
+
+```bash
+(
+  set -eu
+  backup=$(mktemp -d "$HOME/omarchy-backup.XXXXXXXX")
+  echo "Backup directory is $backup"
+  git ls-files -z omarchy .overlays/omarchy |
+    while IFS= read -r -d '' src; do
+      rel=${src#*omarchy/}
+      dest="$HOME/$rel"
+      if [[ -e "$dest" || -L "$dest" ]]; then
+        mkdir -p "$backup/$(dirname "$rel")"
+        cp -a -- "$dest" "$backup/$rel"
+      fi
+      mkdir -p "$(dirname "$dest")"
+      cp --remove-destination -- "$src" "$dest"
+    done
+)
+```
+
+Check the configuration before reloading. If there are errors, review the
+reported files against the backup first.
+
+```bash
+foot --check-config
+Hyprland --verify-config -c "$HOME/.config/hypr/hyprland.lua"
+hyprctl reload
+hyprctl configerrors
+```
+
+Open a new Foot terminal. Set weather location and world-clock cities locally.
+Install the apps you use separately, including Vesktop, Zsh, Codex and
+Superwhisper. The OWE hook only acts when its daemon is running.
+The optional Stremio Enhanced updater runs manually with
+`~/.local/bin/stremio-server-update`. It requires Python 3.11+, curl and an
+existing Stremio Enhanced installation.
+
+To enable the optional 15-minute wallpaper rotation, run
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now omarchy-bg-cycle.timer
+```
 
 ## How it works
 
@@ -58,4 +125,6 @@ Stow symlinks them to your home directory without copying files.
 
 ## Updating packages
 
-Since configs are symlinked, any changes made are instantly reflected in both locations.
+Stowed files update through their symlinks. For copied Omarchy files, review
+changes before syncing them back. Keep local locations, account details,
+credentials and machine identifiers out of commits.

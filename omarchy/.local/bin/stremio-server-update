@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+"""Check and repair Stremio Enhanced's local server once."""
+import fcntl
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+root = Path.home() / ".config/stremio-enhanced/streamingserver"
+manifest = "https://raw.githubusercontent.com/Stremio/stremio-service/refs/heads/master/Cargo.toml"
+
+
+def download(url, dest):
+    subprocess.run(["curl", "-fsSL", "--proto", "=https", "--retry", "2",
+                    "--connect-timeout", "10", "--max-time", "90",
+                    "--output", str(dest), url], check=True)
+
+
+def valid(path, version):
+    if not path.is_file() or path.stat().st_size < 1_000_000:
+        return False
+    pattern = rb'["\x27]?version["\x27]?\s*:\s*["\x27]' + re.escape(version.encode()) + rb'["\x27]'
+    if not re.search(pattern, path.read_bytes()):
+        return False
+    return subprocess.run(["/usr/bin/stremio-enhanced", "--check", str(path)],
+                          env=dict(os.environ, ELECTRON_RUN_AS_NODE="1")).returncode == 0
+
+
+def update(tmp):
+    download(manifest, tmp / "Cargo.toml")
+    tag = tomllib.loads((tmp / "Cargo.toml").read_text())["package"]["metadata"]["server"]["version"]
+    if not re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", tag):
+        sys.exit("Unexpected server version. No changes made.")
+    version = tag.removeprefix("v")
+    script, marker = root / "server.js", root / "version.txt"
+    current = marker.read_text().strip() if marker.exists() else ""
+    if re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", current):
+        if tuple(map(int, current.lstrip("v").split("."))) > tuple(map(int, version.split("."))):
+            sys.exit("Installed server is newer. Skipping downgrade.")
+    if current == tag and valid(script, version):
+        print(f"Stremio server {tag} is up to date and passed validation.")
+        return
+    candidate = tmp / "server.js"
+    download(f"https://dl.strem.io/server/v{version}/desktop/server.js", candidate)
+    if not valid(candidate, version):
+        sys.exit("Downloaded server failed validation. No changes made.")
+    (tmp / "version.txt").write_text(tag)
+    if script.exists() and not script.read_bytes() == candidate.read_bytes():
+        shutil.copy2(script, tmp / "server.js.bak")
+        (tmp / "server.js.bak").replace(root / "server.js.bak")
+    candidate.replace(script)
+    (tmp / "version.txt").replace(marker)
+    print(f"Installed Stremio server {tag}. Restart Stremio Enhanced.")
+
+
+if __name__ == "__main__":
+    try:
+        with (root / ".update.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with tempfile.TemporaryDirectory(dir=root) as tmp:
+                update(Path(tmp))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as err:
+        sys.exit(f"Stremio server update failed: {err}")

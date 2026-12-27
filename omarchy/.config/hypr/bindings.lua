@@ -97,7 +97,7 @@ local function toggle_workspace_layout(back)
   local next_mode = (current == "dwindle") and "scrolling" or "dwindle"
   o.workspace_mode({ workspace = selector, mode = next_mode })
 
-  local state = os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "/home/psst") .. "/.local/state")
+  local state = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
 
   -- Persist the named workspace's mode for reloads.
   local file = state .. "/omarchy/workspace-layouts/name-" .. ws.name .. ".lua"

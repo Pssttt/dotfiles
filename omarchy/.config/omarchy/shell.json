@@ -17,28 +17,7 @@
       ],
       "centerEnd": [
         {
-          "id": "omarchy.elsewhen",
-          "cities": [
-            {
-              "name": "UTC",
-              "zone": "UTC"
-            },
-            {
-              "name": "Yangon",
-              "zone": "Asia/Yangon"
-            },
-            {
-              "name": "Singapore",
-              "zone": "Asia/Singapore"
-            }
-          ],
-          "here": {
-            "name": "Bangkok",
-            "zone": "Asia/Bangkok",
-            "lat": 13.75398,
-            "lon": 100.50144,
-            "region": "TH"
-          }
+          "id": "omarchy.elsewhen"
         },
         {
           "id": "omarchy.weather"
@@ -61,6 +40,9 @@
       "right": [
         {
           "id": "omarchy.tray"
+        },
+        {
+          "id": "omarchy.tailscale"
         },
         {
           "id": "omarchy.camera"
@@ -102,7 +84,6 @@
     "background": "auto",
     "pinned": [
       "folio",
-      "omarchy-browser",
       "omarchy-agent",
       "omawrite",
       "Game Vibes"

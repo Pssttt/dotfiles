@@ -1,0 +1,8 @@
+[Unit]
+Description=Cycle the Omarchy desktop background
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/omarchy theme bg next
