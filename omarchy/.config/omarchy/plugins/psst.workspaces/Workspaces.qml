@@ -11,8 +11,7 @@ import qs.Ui
 // Shows the fixed set from the AeroSpace config (1, 2, 3, B, C, D, M, N, T)
 // with the same icons as the macOS sketchybar setup. The numbered slots stay
 // per-monitor like stock Omarchy (1-10 per output); named workspaces are
-// Hyprland named workspaces. Numeric slots beyond 3 appear only when occupied
-// or shown, so Super+4..0 still have an indicator when used.
+// Hyprland named workspaces. Only slots 1-3 are displayed on each monitor.
 BarWidget {
   id: root
   moduleName: "psst.workspaces"
@@ -110,6 +109,22 @@ BarWidget {
     return workspace !== null && workspace.toplevels && workspace.toplevels.values.length > 0
   }
 
+  // T uses scrolling, where another terminal can be offscreen even without Full width.
+  function otherTileCount(workspace) {
+    if (!workspace || !workspace.toplevels) return 0
+    var windows = workspace.toplevels.values
+    var terminal = String(workspace.name) === "T"
+    var maximized = false
+    var tiles = 0
+    for (var i = 0; i < windows.length; i++) {
+      var client = windows[i].lastIpcObject || {}
+      if (client.floating || client.hidden || client.mapped === false) continue
+      if (Number(client.fullscreen) === 1) maximized = true
+      tiles++
+    }
+    return terminal || maximized ? Math.max(0, tiles - 1) : 0
+  }
+
   function isShown(def) {
     var active = root.monitor && root.monitor.activeWorkspace ? root.monitor.activeWorkspace : null
     if (!active) return false
@@ -118,33 +133,8 @@ BarWidget {
     return active.id === id || String(active.name) === String(id)
   }
 
-  function isShownId(id) {
-    var active = root.monitor && root.monitor.activeWorkspace ? root.monitor.activeWorkspace : null
-    if (!active) return false
-    return active.id === id || String(active.name) === String(id)
-  }
-
-  // The fixed AeroSpace set, then any 4-10 slot that is occupied or shown.
-  function entries() {
-    var list = []
-    for (var i = 0; i < root.fixedSlots.length; i++) list.push(root.fixedSlots[i])
-
-    for (var slot = 4; slot <= root.slots; slot++) {
-      var id = root.block * root.slots + slot
-      var workspace = root.workspaceById(id)
-      var occupied = workspace !== null && workspace.toplevels && workspace.toplevels.values.length > 0
-      if (occupied || root.isShownId(id)) {
-        list.push({ key: String(id), kind: "number", slot: slot, icon: String(slot), label: "Workspace " + slot })
-      }
-    }
-
-    return list
-  }
-
   function tooltipFor(def) {
-    if (def.kind === "named") return def.label + " \u00b7 workspace " + def.name + " \u00b7 Alt+" + def.key
-    if (def.slot <= 3) return def.label + " \u00b7 workspace " + def.slot + " \u00b7 Alt+" + def.key
-    return def.label + " \u00b7 Super+" + (def.slot === root.slots ? "0" : String(def.slot))
+    return def.label + " \u00b7 workspace " + def.key + " \u00b7 Alt+" + def.key
   }
 
   function dispatch(expression) {
@@ -186,7 +176,7 @@ BarWidget {
     root.wheelAccumulator = wheel.remainder
     if (wheel.steps === 0) return
 
-    var list = root.entries()
+    var list = root.fixedSlots
     var index = -1
     for (var i = 0; i < list.length; i++) {
       if (root.isShown(list[i])) {
@@ -230,12 +220,12 @@ BarWidget {
     id: grid
     anchors.fill: parent
     anchors.rightMargin: root.trailingGap
-    columns: root.vertical ? 1 : root.entries().length
+    columns: root.vertical ? 1 : root.fixedSlots.length
     columnSpacing: root.vertical ? 0 : Style.space(1)
     rowSpacing: root.vertical ? Style.space(2) : 0
 
     Repeater {
-      model: root.entries()
+      model: root.fixedSlots
 
       WidgetButton {
         required property var modelData
@@ -245,15 +235,17 @@ BarWidget {
         readonly property bool shown: root.isShown(modelData)
 
         bar: root.bar
-        text: modelData.icon
+        readonly property int otherTiles: shown ? root.otherTileCount(root.workspaceFor(modelData)) : 0
+        readonly property bool showCount: otherTiles > 0
+        text: modelData.icon + (showCount ? (root.vertical ? "\n+" : " +") + I18n.formatNumber(otherTiles) : "")
         tooltipText: root.tooltipFor(modelData)
         // Empty workspaces sit dim; the active one takes the bar's highlight.
         active: shown
         opacity: occupied || shown ? 1 : 0.5
         horizontalMargin: 6
         verticalPadding: 6
-        fixedWidth: root.vertical ? root.barSize : Style.space(20)
-        fixedHeight: root.barSize
+        fixedWidth: root.vertical ? root.barSize : (showCount ? -1 : Style.space(20))
+        fixedHeight: root.vertical && showCount ? -1 : root.barSize
         onPressed: function() {
           if (shown) root.cycleLayout()
           else root.focusEntry(modelData)

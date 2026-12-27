@@ -12,7 +12,8 @@
 -- Window class patterns (Hyprland matches the whole class, hence the anchors).
 local apps = {
   ["1"] = [[^(steam|Steam|steamwebhelper|1[Pp]assword|com\.onepassword\.OnePassword)$]],
-  ["2"] = [[^(teams|Microsoft Teams|teams-for-linux|zoom|Zoom|zoom-client|us\.zoom\.Zoom)$]],
+  -- Applied after B so the Teams web app overrides the general chrome-.* rule.
+  ["2"] = [[^(teams|Microsoft Teams|teams-for-linux|chrome-teams\.cloud\.microsoft__-.*|zoom|Zoom|zoom-client|us\.zoom\.Zoom)$]],
   ["3"] = [[^(postman|Postman|docker-desktop|Docker Desktop|jetbrains-datagrip|datagrip|DataGrip)$]],
   B = [[^((google-)?[cC]hrom(e|ium)(-browser|-stable|-beta|-unstable)?|[bB]rave(-browser)?(-beta|-nightly)?|[mM]icrosoft-edge(-stable)?|Vivaldi-stable|helium|chrome-.*|[fF]irefox(-esr|-developer-edition)?|zen|zen-browser|librewolf|floorp|waterfox|org\.mozilla\.firefox)$]],
   C = [[^(code|code-insiders|code-url-handler|codium|VSCodium|zed|dev\.zed\.Zed|android-studio|jetbrains-(idea|pycharm|webstorm|clion|goland|rider|studio|rustrover|fleet)|pycharm.*|trae|Trae|cursor|Cursor)$]],
