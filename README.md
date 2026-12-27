@@ -111,6 +111,11 @@ The optional Stremio Enhanced updater runs manually with
 `~/.local/bin/stremio-server-update`. It requires Python 3.11+, curl and an
 existing Stremio Enhanced installation.
 
+The restore also copies five custom PNG wallpapers into
+`~/.config/omarchy/backgrounds/catppuccin/`. Select Catppuccin in the theme
+menu to include them alongside the stock wallpapers. Run `omarchy theme bg next`
+to cycle manually.
+
 To enable the optional 15-minute wallpaper rotation, run
 
 ```bash
