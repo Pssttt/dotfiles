@@ -64,7 +64,57 @@ hl.config({
   },
 })
 
--- AeroSpace window-lazy-center, including newly focused apps.
+-- AeroSpace window-lazy-center. Only keyboard-driven focus changes and newly
+-- opened windows pull the pointer to the window center; mouse focus (clicking
+-- or resizing a floating window) and clicks on the bar, dock or a menu leave
+-- the pointer where it is.
+local recent_key = false
+local recent_key_generation = 0
+local modifier_codes = {
+  [37] = true, [105] = true, -- CTRL
+  [50] = true, [62] = true,  -- SHIFT
+  [64] = true, [108] = true, -- ALT
+  [133] = true, [134] = true, -- SUPER
+}
+
+hl.on("input.keyboard.key", function(code, _, state)
+  if state ~= 1 or modifier_codes[code] then return end
+  recent_key = true
+  recent_key_generation = recent_key_generation + 1
+  local generation = recent_key_generation
+  hl.timer(function()
+    if recent_key_generation == generation then
+      recent_key = false
+    end
+  end, { type = "oneshot", timeout = 200 })
+end)
+
+local newly_opened = {}
+hl.on("window.open", function(window)
+  if not window then return end
+  local address = window.address
+  newly_opened[address] = true
+  hl.timer(function()
+    newly_opened[address] = nil
+  end, { type = "oneshot", timeout = 1000 })
+end)
+
+local function over_shell_layer(pos)
+  for _, layer in ipairs(hl.get_layers()) do
+    -- The notifications layer is a full-height click-through mask, so its
+    -- rectangle says nothing about where the pointer really is.
+    if layer.mapped ~= false and (layer.layer or 0) >= 2
+      and layer.namespace ~= "omarchy-notifications"
+      and layer.w and layer.h
+      and pos.x >= layer.x and pos.x < layer.x + layer.w
+      and pos.y >= layer.y and pos.y < layer.y + layer.h then
+      return true
+    end
+  end
+
+  return false
+end
+
 hl.on("window.active", function(window)
   local start = hl.get_cursor_pos()
   if not window or not start then return end
@@ -77,11 +127,19 @@ hl.on("window.active", function(window)
     if not active or active.address ~= address or not active.mapped or active.hidden then return end
     if not pos or pos.x ~= start.x or pos.y ~= start.y then return end
 
+    local opened = newly_opened[address] == true
+    if not opened and (not recent_key or over_shell_layer(pos)) then return end
+
     local at, size = active.at, active.size
     if size.x <= 0 or size.y <= 0 then return end
-    if pos.x >= at.x and pos.x < at.x + size.x
-      and pos.y >= at.y and pos.y < at.y + size.y then return end
 
+    -- Keep a click on a floating window's border (its resize handle) from
+    -- looking like the pointer is outside the window.
+    local margin = 16
+    if pos.x >= at.x - margin and pos.x < at.x + size.x + margin
+      and pos.y >= at.y - margin and pos.y < at.y + size.y + margin then return end
+
+    newly_opened[address] = nil
     hl.dispatch(hl.dsp.cursor.move({
       x = math.floor(at.x + size.x / 2),
       y = math.floor(at.y + size.y / 2),
