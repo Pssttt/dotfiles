@@ -1,0 +1,8 @@
+{
+  "showRibbon": false,
+  "cssTheme": "AnuPpuccin",
+  "accentColor": "",
+  "enabledCssSnippets": [
+    "neovim-mocha"
+  ]
+}

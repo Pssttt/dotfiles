@@ -133,3 +133,26 @@ Stow symlinks them to your home directory without copying files.
 Stowed files update through their symlinks. For copied Omarchy files, review
 changes before syncing them back. Keep local locations, account details,
 credentials and machine identifiers out of commits.
+
+## Obsidian vault settings
+
+The optional `.overlays/obsidian` directory contains the Vim mappings, hotkeys,
+editor settings, Mocha CSS snippet and local Leader Hints plugin. The Omarchy
+bindings launch Obsidian with Super+Shift+O and Omawrite with Super+Shift+W.
+Both use the Notes workspace (Alt+N).
+
+To restore, create a fresh vault, install AnuPpuccin and enable Vimrc Support
+from Obsidian's community plugins. Close Obsidian and run the following from
+the repository root. Use a fresh vault because this replaces the listed
+settings, including the enabled community plugin list.
+
+```bash
+vault="$HOME/Documents/Obsidian Vault"
+cp -R .overlays/obsidian/. "$vault/"
+```
+
+Reopen the vault and check that Vimrc Support and Leader Hints are enabled.
+Press Space in Normal mode and pause for 120 ms. Press y then l to copy a note URL.
+The delay is set by `DELAY_MS` in the plugin's `main.js`.
+Keep notes, templates, workspace state and third-party downloads outside this
+backup. Restore the Templates folder separately if you use it.

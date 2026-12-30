@@ -168,7 +168,8 @@ hl.unbind("SUPER + SHIFT + ALT + B")
 
 o.bind("SUPER + SHIFT + D", "Discord", "vesktop")
 o.bind("SUPER + SHIFT + Q", "Calculator", "omacalc")
-o.bind("SUPER + SHIFT + W", "Omawrite", { launch = "omawrite" })
+o.bind("SUPER + SHIFT + O", "Obsidian", { launch = "obsidian", focus = [[^(md\.obsidian\.)?obsidian$]] })
+o.bind("SUPER + SHIFT + W", "Omawrite", { launch = "omawrite", focus = "^omawrite$" })
 o.bind("SUPER + SHIFT + Y", "YouTube", { webapp = "https://youtube.com/" })
 
 o.rebind("ALT + H", "Focus on left window", focus_tile("l"))

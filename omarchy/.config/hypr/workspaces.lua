@@ -19,7 +19,7 @@ local apps = {
   C = [[^(code|code-insiders|code-url-handler|codium|VSCodium|zed|dev\.zed\.Zed|android-studio|jetbrains-(idea|pycharm|webstorm|clion|goland|rider|studio|rustrover|fleet)|pycharm.*|trae|Trae|cursor|Cursor)$]],
   D = [[^(vesktop|[Dd]iscord|discord-canary|WebCord|com\.discordapp\.Discord)$]],
   M = [[^(spotify|Spotify|spotify-client|org\.spotify\.Spotify)$]],
-  N = [[^(obsidian|Obsidian|org\.gnome\.Notes|Notes)$]],
+  N = [[^((md\.obsidian\.)?[Oo]bsidian|omawrite|Omawrite|org\.gnome\.Notes|Notes)$]],
   -- org.omarchy.* terminal apps include the coding agents (codex, opencode,
   -- claude, pi, ...) launched via omarchy-agent; only org.omarchy.about is GUI.
   -- No lookahead: Hyprland's regex engine rejects (?!...), which silently

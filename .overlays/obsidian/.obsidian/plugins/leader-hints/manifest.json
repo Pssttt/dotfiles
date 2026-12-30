@@ -1,0 +1,9 @@
+{
+  "id": "leader-hints",
+  "name": "Leader Hints",
+  "version": "1.0.0",
+  "minAppVersion": "1.16.0",
+  "description": "Show pending Space mappings from Vimrc Support in Normal mode.",
+  "author": "Local",
+  "isDesktopOnly": true
+}
